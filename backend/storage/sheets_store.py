@@ -371,7 +371,9 @@ class SheetsStore:
             raise RuntimeError("Configure GOOGLE_SERVICE_ACCOUNT_JSON com o conteúdo da chave da conta de serviço.")
 
         # e-mail da conta de serviço: aparece nas mensagens de erro de permissão
-        CONTA_SERVICO = str(getattr(getattr(gc, "auth", None), "service_account_email", "") or "")
+        # (no gspread 6 as credenciais ficam em gc.http_client.auth)
+        creds = getattr(getattr(gc, "http_client", None), "auth", None) or getattr(gc, "auth", None)
+        CONTA_SERVICO = str((info.get("client_email") if raw else "") or getattr(creds, "service_account_email", "") or "")
         try:
             sh = gc.open_by_key(sheet_id)
         except gspread.exceptions.APIError as e:
