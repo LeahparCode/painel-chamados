@@ -48,8 +48,20 @@ def new_id(prefix: str = "rec") -> str:
     return prefix + uuid.uuid4().hex[:14]
 
 
+CONTA_SERVICO = ""  # e-mail da conta de serviço (preenchido ao conectar), usado nas mensagens de erro
+
+
 def _api_error(e):
     log.warning("Erro Google Sheets: %s", e)
+    status = getattr(e, "code", None) or getattr(getattr(e, "response", None), "status_code", None)
+    if status == 403 or "does not have permission" in str(e):
+        quem = f" ({CONTA_SERVICO})" if CONTA_SERVICO else ""
+        return StoreError(
+            "A planilha não deixou o painel gravar. No Google Planilhas, confira: "
+            f"1) em Compartilhar, a conta de serviço{quem} precisa estar como Editor; "
+            "2) em Dados → Proteger páginas e intervalos, a aba não pode estar protegida contra ela.", 403)
+    if status == 429:
+        return StoreError("O Google limitou o acesso à planilha por alguns segundos. Tente de novo em instantes.", 503)
     return StoreError(f"Google Sheets: {e}", 502)
 
 
@@ -339,6 +351,7 @@ class SheetsStore:
     @classmethod
     def from_env(cls):
         import gspread
+        global CONTA_SERVICO
 
         sheet_id = (os.getenv("GOOGLE_SHEET_ID") or "").strip()
         if not sheet_id:
@@ -357,6 +370,8 @@ class SheetsStore:
         else:
             raise RuntimeError("Configure GOOGLE_SERVICE_ACCOUNT_JSON com o conteúdo da chave da conta de serviço.")
 
+        # e-mail da conta de serviço: aparece nas mensagens de erro de permissão
+        CONTA_SERVICO = str(getattr(getattr(gc, "auth", None), "service_account_email", "") or "")
         try:
             sh = gc.open_by_key(sheet_id)
         except gspread.exceptions.APIError as e:
