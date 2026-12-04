@@ -54,12 +54,18 @@ CONTA_SERVICO = ""  # e-mail da conta de serviço (preenchido ao conectar), usad
 def _api_error(e):
     log.warning("Erro Google Sheets: %s", e)
     status = getattr(e, "code", None) or getattr(getattr(e, "response", None), "status_code", None)
-    if status == 403 or "does not have permission" in str(e):
+    texto = str(e).lower()
+    if "storagequotaexceeded" in texto or "storage quota" in texto:
+        return StoreError("O Google Drive do dono da planilha está sem espaço, então nada pode ser gravado. "
+                          "Libere espaço no Drive (ou aumente o plano) e tente de novo.", 507)
+    if status == 403 or "does not have permission" in texto:
         quem = f" ({CONTA_SERVICO})" if CONTA_SERVICO else ""
+        # o Google também responde "sem permissão" quando o Drive do dono está lotado
         return StoreError(
-            "A planilha não deixou o painel gravar. No Google Planilhas, confira: "
-            f"1) em Compartilhar, a conta de serviço{quem} precisa estar como Editor; "
-            "2) em Dados → Proteger páginas e intervalos, a aba não pode estar protegida contra ela.", 403)
+            "A planilha não deixou o painel gravar. Confira: "
+            "1) se o Google Drive do dono da planilha tem espaço livre; "
+            f"2) em Compartilhar, a conta de serviço{quem} precisa estar como Editor; "
+            "3) em Dados → Proteger páginas e intervalos, a aba não pode estar protegida contra ela.", 403)
     if status == 429:
         return StoreError("O Google limitou o acesso à planilha por alguns segundos. Tente de novo em instantes.", 503)
     return StoreError(f"Google Sheets: {e}", 502)
