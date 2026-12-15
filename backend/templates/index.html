@@ -69,16 +69,6 @@
         </div>
       </div>
 
-      <!-- instância aberta (cliente). Com mais de uma, vira um seletor. -->
-      <div class="inst-wrap" id="instWrap" hidden>
-        <button type="button" class="inst-btn" id="instBtn" aria-haspopup="menu" aria-expanded="false" title="Instância">
-          <span class="swatch" id="instSwatch"></span>
-          <span class="inst-label"><small>Instância</small><strong id="instName">—</strong></span>
-          <svg class="inst-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg>
-        </button>
-        <div class="palette-pop inst-pop" id="instPop" role="menu" aria-label="Trocar de instância" hidden></div>
-      </div>
-
       <nav class="nav" aria-label="Navegação principal">
         <button class="nav-item is-active" type="button" data-view="painel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
@@ -108,6 +98,15 @@
       </nav>
 
       <div class="sidebar-foot">
+        <!-- instância aberta (cliente). Com mais de uma, vira um seletor. -->
+        <div class="inst-wrap" id="instWrap" hidden>
+          <button type="button" class="inst-btn" id="instBtn" aria-haspopup="menu" aria-expanded="false" title="Instância">
+            <span class="swatch" id="instSwatch"></span>
+            <span class="inst-label"><strong id="instName">—</strong></span>
+            <svg class="inst-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </button>
+          <div class="palette-pop inst-pop" id="instPop" role="menu" aria-label="Trocar de instância" hidden></div>
+        </div>
         <div class="user-box logged-only" id="userBox">
           <button type="button" class="user-chip" id="userChip" title="Minha conta" aria-haspopup="menu" aria-expanded="false">
             <span class="user-avatar" id="userAvatar">?</span>
