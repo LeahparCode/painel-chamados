@@ -24,7 +24,7 @@ export function initInstanceSwitcher({ onManage } = {}){
   $("instSwatch").outerHTML = instBadge(inst).replace('<span class="swatch', '<span id="instSwatch" class="swatch');
   const btn = $("instBtn");
   btn.classList.toggle("is-static", !many && !manage);
-  btn.title = many ? "Trocar de instância" : inst.nome;
+  btn.title = many || manage ? `Instância: ${inst.nome} — clique para trocar` : `Instância: ${inst.nome}`;
   if (!many && !manage) return;
 
   const pop = $("instPop");
